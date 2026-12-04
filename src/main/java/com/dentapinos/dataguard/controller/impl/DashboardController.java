@@ -1,5 +1,6 @@
 package com.dentapinos.dataguard.controller.impl;
 
+import com.dentapinos.dataguard.config.BackupProperties;
 import com.dentapinos.dataguard.config.DashboardAuthProperties;
 import com.dentapinos.dataguard.dashboard.DashboardResponseDto;
 import com.dentapinos.dataguard.dashboard.DashboardService;
@@ -10,6 +11,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -24,15 +27,24 @@ import java.util.Base64;
 @RequestMapping("/api/dashboard")
 @RequiredArgsConstructor
 @Tag(name = "Dashboard", description = "API для мониторинга резервных копий")
+@Controller
 public class DashboardController {
 
     private final DashboardService dashboardService;
     private final DashboardAuthProperties authProperties;
+    private final BackupProperties backupProperties;
+
+    @GetMapping("/dashboard.html")
+    public String showDashboard(Model model) {
+        model.addAttribute("apiBaseUrl", backupProperties.getFileSystem().getBasePath());
+        return "dashboard";
+    }
 
     /**
      * Получает данные для dashboard.
      */
     @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
+    @RequestMapping("/api/dashboard")
     @Operation(summary = "Получить данные dashboard", description = "Возвращает информацию о бэкапах (обезличенные если включён Safe Mode)")
     public ResponseEntity<DashboardResponseDto> getDashboard(
             @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization) {
