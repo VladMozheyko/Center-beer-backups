@@ -44,4 +44,4 @@ RUN mkdir -p /var/backups && chown -R appuser:appgroup /var/backups /app
 USER appuser
 
 # Точка входа с поддержкой SIGTERM и SIGINT
-ENTRYPOINT ["tini", "--", "java", "-Dspring.profiles.active=prod", "-jar", "app.jar"]
+ENTRYPOINT ["tini", "--", "java", "-jar", "app.jar"]
