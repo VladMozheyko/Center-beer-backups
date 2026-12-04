@@ -1,6 +1,5 @@
 package com.dentapinos.dataguard.controller.impl;
 
-import com.dentapinos.dataguard.config.BackupProperties;
 import com.dentapinos.dataguard.config.DashboardAuthProperties;
 import com.dentapinos.dataguard.dashboard.DashboardResponseDto;
 import com.dentapinos.dataguard.dashboard.DashboardService;
@@ -12,43 +11,39 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
 
 import java.util.Base64;
 
 /**
- * REST Controller для dashboard мониторинга бэкапов.
+ * Controller для dashboard HTML и API данных.
  */
-@RestController
-@RequestMapping("/api/dashboard")
+@Controller
 @RequiredArgsConstructor
 @Tag(name = "Dashboard", description = "API для мониторинга резервных копий")
-@Controller
 public class DashboardController {
 
     private final DashboardService dashboardService;
     private final DashboardAuthProperties authProperties;
-    private final BackupProperties backupProperties;
 
+    /**
+     * Отдаёт HTML страницу dashboard.
+     */
     @GetMapping("/dashboard.html")
-    public String showDashboard(Model model) {
-        model.addAttribute("apiBaseUrl", backupProperties.getFileSystem().getBasePath());
+    public String showDashboard() {
         return "dashboard";
     }
 
     /**
-     * Получает данные для dashboard.
+     * Получает данные для dashboard в JSON.
      */
-    @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
-    @RequestMapping("/api/dashboard")
+    @GetMapping(value = "/api/dashboard", produces = MediaType.APPLICATION_JSON_VALUE)
     @Operation(summary = "Получить данные dashboard", description = "Возвращает информацию о бэкапах (обезличенные если включён Safe Mode)")
     public ResponseEntity<DashboardResponseDto> getDashboard(
             @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization) {
-        
+
         if (!isAuthorized(authorization)) {
             return ResponseEntity.status(401)
                     .header(HttpHeaders.WWW_AUTHENTICATE, "Basic realm=\"DataGuard Dashboard\"")
@@ -56,7 +51,7 @@ public class DashboardController {
         }
 
         // Используем Safe Mode если включён в конфиге
-        DashboardResponseDto data = authProperties.isAlwaysSafeMode() 
+        DashboardResponseDto data = authProperties.isAlwaysSafeMode()
                 ? dashboardService.getSafeDashboardData()
                 : dashboardService.getDashboardData();
 
@@ -83,7 +78,7 @@ public class DashboardController {
             String username = credentials[0];
             String password = credentials[1];
 
-            return authProperties.getUsername().equals(username) 
+            return authProperties.getUsername().equals(username)
                     && authProperties.getPassword().equals(password);
         } catch (Exception e) {
             return false;
